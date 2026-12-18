@@ -1,60 +1,55 @@
-# Player API
+# player-api
 
-Este projeto é uma API RESTful desenvolvida em Java com Spring Boot para gerenciar jogadores. A estrutura foi organizada seguindo boas práticas de desenvolvimento orientado a objetos, utilizando arquitetura em camadas e integração com DynamoDB.
+API REST em Java e Spring Boot para gerenciar jogadores, com persistência no Amazon DynamoDB. A [pet-api](https://github.com/Daniel-Macedo-dev/pet-api) consome esta API para associar cada pet a um jogador.
 
-## 🧱 Tecnologias Utilizadas
+## Stack
 
-- Java 24 (LTS)
-- Spring Boot 3.5.6
-- AWS SDK v2 (DynamoDB)
-- Maven
+- Java 24
+- Spring Boot 3.5.6 (Web)
+- AWS SDK v2: DynamoDB Enhanced Client
 - Lombok
-- Postman (para testes de requisição)
+- Maven (wrapper incluído) e Docker
 
-## 📁 Estrutura do Projeto
+## Estrutura
 
-- `business`: regras de negócio para CRUD de jogadores
-- `controller`: endpoints REST  
-- `infrastructure/entities`: entidades DynamoDB  
-- `infrastructure/repository`: acesso ao banco  
+O projeto Maven fica na pasta `playerAPI/`. Pacote base: `com.daniel.player.playerAPI`.
 
-## 🚀 Funcionalidades
+- `controller`: `PlayerController`
+- `business`: regras de negócio do CRUD
+- `infrastructure/entities`: `Player` (`id`, `name`, `level`)
+- `infrastructure/repository`: acesso à tabela `Players`
+- `infrastructure/config`: `DynamoDbConfig` (região `sa-east-1`)
+- `Swagger/openapi.yaml`: especificação OpenAPI escrita à mão, na raiz do repositório
 
-- Criar jogador
-- Buscar jogador por ID
-- Listar todos os jogadores
-- Substituir jogador (PUT)
-- Atualizar parcialmente jogador (PATCH)
-- Deletar jogador
-- Camada de serviço desacoplada com interfaces
+## Como rodar
 
-## 🔧 Como Executar
+Requisitos: JDK 24, uma tabela DynamoDB chamada `Players` na região `sa-east-1` e credenciais AWS disponíveis para o SDK (por exemplo `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY`). A aplicação não cria a tabela.
 
-1. Clone o projeto:
-```bash
-git clone https://github.com/Daniel-Macedo-dev/playerAPI.git
-```
-
-2. Acesse o diretório:
 ```bash
 cd playerAPI
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-3. Compile e execute:
+A API sobe em `http://localhost:8081` (`server.port=8081`).
+
+Com Docker, dentro de `playerAPI/`:
+
 ```bash
-./mvnw spring-boot:run
+docker build -t player-api .
+docker run --rm -p 8081:8081 -e AWS_ACCESS_KEY_ID=... -e AWS_SECRET_ACCESS_KEY=... player-api
 ```
 
-4. Teste os endpoints usando o Postman ou outro cliente HTTP:
-```bash
-* `POST /player` → criar jogador
-* `GET /player` → listar todos os jogadores
-* `GET /player/{id}` → buscar jogador por ID
-* `PUT /player/{id}` → substituir jogador
-* `PATCH /player/{id}` → atualizar parcialmente jogador
-* `DELETE /player/{id}` → deletar jogador
-```
+## Endpoints
 
-📄 Licença
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/player` | Cria um jogador |
+| `GET` | `/player` | Lista os jogadores |
+| `GET` | `/player/{id}` | Busca um jogador |
+| `PUT` | `/player/{id}` | Substitui o jogador |
+| `PATCH` | `/player/{id}` | Atualiza parte dos campos |
+| `DELETE` | `/player/{id}` | Remove o jogador |
 
-Este projeto está licenciado sob a MIT License.
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).
